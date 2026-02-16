@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h3 {
+            color: #666;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .card .amount {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .card.income .amount {
+            color: #10b981;
+        }
+
+        .card.expense .amount {
+            color: #ef4444;
+        }
+
+        .card.balance .amount {
+            color: #667eea;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #374151;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            padding: 6px 12px;
+            font-size: 0.85em;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-edit {
+            background: #f59e0b;
+            color: white;
+            padding: 6px 12px;
+            font-size: 0.85em;
+            margin-right: 8px;
+        }
+
+        .btn-edit:hover {
+            background: #d97706;
+        }
+
+        .expense-list {
+            margin-top: 20px;
+        }
+
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+
+        .expense-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .expense-info {
+            flex: 1;
+        }
+
+        .expense-info .description {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .expense-info .details {
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .expense-amount {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .expense-amount.income {
+            color: #10b981;
+        }
+
+        .expense-amount.expense {
+            color: #ef4444;
+        }
+
+        .expense-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #9ca3af;
+            padding: 40px;
+            font-size: 1.1em;
+        }
+
+        .chart-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+
+        .chart-container h3 {
+            margin-bottom: 20px;
+            color: #374151;
+        }
+
+        .category-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .category-bar {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .category-label {
+            min-width: 120px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .bar-container {
+            flex: 1;
+            height: 30px;
+            background: #e5e7eb;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 15px;
+            transition: width 0.5s ease;
+        }
+
+        .category-amount {
+            min-width: 80px;
+            text-align: right;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filters select {
+            padding: 8px 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .expense-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .expense-actions {
+                margin-top: 10px;
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .category-label {
+                min-width: 80px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Expense Tracker</h1>
+            <p>Manage your finances with ease</p>
+        </div>
+
+        <div class="summary-cards">
+            <div class="card income">
+                <h3>Total Income</h3>
+                <div class="amount" id="totalIncome">$0.00</div>
+            </div>
+            <div class="card expense">
+                <h3>Total Expenses</h3>
+                <div class="amount" id="totalExpenses">$0.00</div>
+            </div>
+            <div class="card balance">
+                <h3>Balance</h3>
+                <div class="amount" id="balance">$0.00</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('add')">Add Transaction</button>
+                <button class="tab" onclick="switchTab('list')">Transactions</button>
+                <button class="tab" onclick="switchTab('analysis')">Analysis</button>
+            </div>
+
+            <div id="addTab" class="tab-content active">
+                <form id="expenseForm">
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <input type="text" id="description" placeholder="e.g., Grocery shopping" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="amount">Amount</label>
+                            <input type="text" id="amount" inputmode="decimal" placeholder="0.00" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="type">Type</label>
+                            <select id="type" required>
+                                <option value="expense">Expense</option>
+                                <option value="income">Income</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <select id="category" required>
+                                <option value="">Select category</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="date">Date</label>
+                            <input type="date" id="date" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notes">Notes (Optional)</label>
+                        <textarea id="notes" rows="3" placeholder="Additional details..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="submitBtn">Add Transaction</button>
+                </form>
+            </div>
+
+            <div id="listTab" class="tab-content">
+                <div class="filters">
+                    <select id="filterType" onchange="filterTransactions()">
+                        <option value="all">All Types</option>
+                        <option value="expense">Expenses Only</option>
+                        <option value="income">Income Only</option>
+                    </select>
+                    <select id="filterCategory" onchange="filterTransactions()">
+                        <option value="all">All Categories</option>
+                    </select>
+                    <select id="filterMonth" onchange="filterTransactions()">
+                        <option value="all">All Time</option>
+                    </select>
+                </div>
+                <div id="expenseList" class="expense-list"></div>
+            </div>
+
+            <div id="analysisTab" class="tab-content">
+                <div class="chart-container">
+                    <h3>Expenses by Category</h3>
+                    <div id="categoryChart" class="category-chart"></div>
+                </div>
+                <div class="chart-container" style="margin-top: 20px;">
+                    <h3>Monthly Trend</h3>
+                    <div id="monthlyTrend" class="category-chart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CATEGORIES = {
+            expense: [
+                'Food & Dining',
+                'Transportation',
+                'Shopping',
+                'Entertainment',
+                'Bills & Utilities',
+                'Healthcare',
+                'Education',
+                'Other'
+            ],
+            income: [
+                'Salary',
+                'Freelance',
+                'Investment',
+                'Gift',
+                'Other'
+            ]
+        };
+
+        const CATEGORY_COLORS = {
+            'Food & Dining': '#ef4444',
+            'Transportation': '#f59e0b',
+            'Shopping': '#ec4899',
+            'Entertainment': '#8b5cf6',
+            'Bills & Utilities': '#3b82f6',
+            'Healthcare': '#10b981',
+            'Education': '#06b6d4',
+            'Salary': '#10b981',
+            'Freelance': '#3b82f6',
+            'Investment': '#8b5cf6',
+            'Gift': '#ec4899',
+            'Other': '#6b7280'
+        };
+
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+        let editingId = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCategoryOptions();
+            setTodayDate();
+            renderTransactions();
+            updateSummary();
+            populateFilters();
+            
+            document.getElementById('type').addEventListener('change', updateCategoryOptions);
+            document.getElementById('expenseForm').addEventListener('submit', handleSubmit);
+        });
+
+        function updateCategoryOptions() {
+            const type = document.getElementById('type').value;
+            const categorySelect = document.getElementById('category');
+            categorySelect.innerHTML = '<option value="">Select category</option>';
+            
+            CATEGORIES[type].forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.textContent = cat;
+                categorySelect.appendChild(option);
+            });
+        }
+
+        function setTodayDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').value = today;
+        }
+
+        function handleSubmit(e) {
+            e.preventDefault();
+            
+            const amount = parseFloat(document.getElementById('amount').value);
+            if (isNaN(amount) || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+
+            const transaction = {
+                id: editingId || Date.now(),
+                description: document.getElementById('description').value,
+                amount: amount,
+                type: document.getElementById('type').value,
+                category: document.getElementById('category').value,
+                date: document.getElementById('date').value,
+                notes: document.getElementById('notes').value
+            };
+
+            if (editingId) {
+                const index = transactions.findIndex(t => t.id === editingId);
+                transactions[index] = transaction;
+                editingId = null;
+                document.getElementById('submitBtn').textContent = 'Add Transaction';
+            } else {
+                transactions.push(transaction);
+            }
+
+            saveTransactions();
+            renderTransactions();
+            updateSummary();
+            document.getElementById('expenseForm').reset();
+            setTodayDate();
+            updateCategoryOptions();
+        }
+
+        function saveTransactions() {
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+        }
+
+        function deleteTransaction(id) {
+            if (confirm('Are you sure you want to delete this transaction?')) {
+                transactions = transactions.filter(t => t.id !== id);
+                saveTransactions();
+                renderTransactions();
+                updateSummary();
+            }
+        }
+
+        function editTransaction(id) {
+            const transaction = transactions.find(t => t.id === id);
+            if (transaction) {
+                document.getElementById('description').value = transaction.description;
+                document.getElementById('amount').value = transaction.amount;
+                document.getElementById('type').value = transaction.type;
+                updateCategoryOptions();
+                document.getElementById('category').value = transaction.category;
+                document.getElementById('date').value = transaction.date;
+                document.getElementById('notes').value = transaction.notes;
+                
+                editingId = id;
+                document.getElementById('submitBtn').textContent = 'Update Transaction';
+                switchTab('add');
+            }
+        }
+
+        function renderTransactions() {
+            const listEl = document.getElementById('expenseList');
+            const filteredTransactions = getFilteredTransactions();
+            
+            if (filteredTransactions.length === 0) {
+                listEl.innerHTML = '<div class="no-data">No transactions found</div>';
+                return;
+            }
+
+            const sorted = [...filteredTransactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            listEl.innerHTML = sorted.map(t => `
+                <div class="expense-item">
+                    <div class="expense-info">
+                        <div class="description">${t.description}</div>
+                        <div class="details">
+                            <span class="category-badge" style="background: ${CATEGORY_COLORS[t.category]}22; color: ${CATEGORY_COLORS[t.category]}">${t.category}</span>
+                            ${new Date(t.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+                            ${t.notes ? `<br><small>${t.notes}</small>` : ''}
+                        </div>
+                    </div>
+                    <div class="expense-amount ${t.type}">${t.type === 'income' ? '+' : '-'}$${t.amount.toFixed(2)}</div>
+                    <div class="expense-actions">
+                        <button class="btn btn-edit" onclick="editTransaction(${t.id})">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteTransaction(${t.id})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateSummary() {
+            const income = transactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + t.amount, 0);
+            
+            const expenses = transactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + t.amount, 0);
+            
+            const balance = income - expenses;
+
+            document.getElementById('totalIncome').textContent = `$${income.toFixed(2)}`;
+            document.getElementById('totalExpenses').textContent = `$${expenses.toFixed(2)}`;
+            document.getElementById('balance').textContent = `$${balance.toFixed(2)}`;
+            
+            renderCategoryChart();
+            renderMonthlyTrend();
+        }
+
+        function renderCategoryChart() {
+            const expenses = transactions.filter(t => t.type === 'expense');
+            const categoryTotals = {};
+            
+            expenses.forEach(t => {
+                categoryTotals[t.category] = (categoryTotals[t.category] || 0) + t.amount;
+            });
+
+            const sorted = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]);
+            const maxAmount = Math.max(...Object.values(categoryTotals), 1);
+
+            const chartEl = document.getElementById('categoryChart');
+            
+            if (sorted.length === 0) {
+                chartEl.innerHTML = '<div class="no-data">No expense data available</div>';
+                return;
+            }
+
+            chartEl.innerHTML = sorted.map(([category, amount]) => `
+                <div class="category-bar">
+                    <div class="category-label">${category}</div>
+                    <div class="bar-container">
+                        <div class="bar-fill" style="width: ${(amount / maxAmount) * 100}%; background: ${CATEGORY_COLORS[category]}"></div>
+                    </div>
+                    <div class="category-amount">$${amount.toFixed(2)}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderMonthlyTrend() {
+            const monthlyData = {};
+            
+            transactions.forEach(t => {
+                const month = t.date.substring(0, 7); // YYYY-MM
+                if (!monthlyData[month]) {
+                    monthlyData[month] = { income: 0, expense: 0 };
+                }
+                monthlyData[month][t.type] += t.amount;
+            });
+
+            const sorted = Object.entries(monthlyData)
+                .sort((a, b) => a[0].localeCompare(b[0]))
+                .slice(-6); // Last 6 months
+
+            const trendEl = document.getElementById('monthlyTrend');
+            
+            if (sorted.length === 0) {
+                trendEl.innerHTML = '<div class="no-data">No data available</div>';
+                return;
+            }
+
+            const maxAmount = Math.max(...sorted.map(([_, data]) => Math.max(data.income, data.expense)), 1);
+
+            trendEl.innerHTML = sorted.map(([month, data]) => {
+                const monthName = new Date(month + '-01').toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+                return `
+                    <div style="margin-bottom: 25px;">
+                        <div style="font-weight: 600; margin-bottom: 8px; color: #374151;">${monthName}</div>
+                        <div class="category-bar">
+                            <div class="category-label" style="color: #10b981;">Income</div>
+                            <div class="bar-container">
+                                <div class="bar-fill" style="width: ${(data.income / maxAmount) * 100}%; background: #10b981"></div>
+                            </div>
+                            <div class="category-amount">$${data.income.toFixed(2)}</div>
+                        </div>
+                        <div class="category-bar">
+                            <div class="category-label" style="color: #ef4444;">Expenses</div>
+                            <div class="bar-container">
+                                <div class="bar-fill" style="width: ${(data.expense / maxAmount) * 100}%; background: #ef4444"></div>
+                            </div>
+                            <div class="category-amount">$${data.expense.toFixed(2)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + 'Tab').classList.add('active');
+
+            if (tab === 'analysis') {
+                updateSummary();
+            }
+        }
+
+        function populateFilters() {
+            // Populate category filter
+            const categoryFilter = document.getElementById('filterCategory');
+            const allCategories = new Set();
+            transactions.forEach(t => allCategories.add(t.category));
+            
+            categoryFilter.innerHTML = '<option value="all">All Categories</option>';
+            [...allCategories].sort().forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.textContent = cat;
+                categoryFilter.appendChild(option);
+            });
+
+            // Populate month filter
+            const monthFilter = document.getElementById('filterMonth');
+            const months = new Set();
+            transactions.forEach(t => {
+                const month = t.date.substring(0, 7);
+                months.add(month);
+            });
+            
+            monthFilter.innerHTML = '<option value="all">All Time</option>';
+            [...months].sort().reverse().forEach(month => {
+                const option = document.createElement('option');
+                option.value = month;
+                option.textContent = new Date(month + '-01').toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+                monthFilter.appendChild(option);
+            });
+        }
+
+        function getFilteredTransactions() {
+            const typeFilter = document.getElementById('filterType').value;
+            const categoryFilter = document.getElementById('filterCategory').value;
+            const monthFilter = document.getElementById('filterMonth').value;
+
+            return transactions.filter(t => {
+                if (typeFilter !== 'all' && t.type !== typeFilter) return false;
+                if (categoryFilter !== 'all' && t.category !== categoryFilter) return false;
+                if (monthFilter !== 'all' && !t.date.startsWith(monthFilter)) return false;
+                return true;
+            });
+        }
+
+        function filterTransactions() {
+            renderTransactions();
+        }
+    </script>
+</body>
+</html>
